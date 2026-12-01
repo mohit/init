@@ -7,6 +7,14 @@ cd ~/.fonts/ && git clone --depth 1 https://github.com/scotu/ubuntu-mono-powerli
 cd ~/.fonts/ && git clone --depth 1 https://github.com/powerline/fonts.git powerline && cd ~
 
 # install solarized
-git clone git://github.com/sigurdga/gnome-terminal-colors-solarized.git ~/tmp/gnome-solarized
-cd ~/tmp/gnome-solarized
-./install.sh --scheme light --profile Default
+# install.sh is executed, so only fetch it over HTTPS and only run the commit
+# pinned below. Review the upstream changes before bumping the pin.
+solarized_repo=https://github.com/sigurdga/gnome-terminal-colors-solarized.git
+solarized_commit=9651c41df0f89e87feee0c798779abba0f9395e0
+mkdir -p ~/tmp || exit 1
+solarized_dir=$(mktemp -d ~/tmp/gnome-solarized.XXXXXX) || exit 1
+git -c protocol.allow=never -c protocol.https.allow=always \
+  clone --no-checkout "$solarized_repo" "$solarized_dir" || exit 1
+git -C "$solarized_dir" -c advice.detachedHead=false checkout --quiet "$solarized_commit" || exit 1
+[ "$(git -C "$solarized_dir" rev-parse HEAD)" = "$solarized_commit" ] || exit 1
+cd "$solarized_dir" && ./install.sh --scheme light --profile Default
